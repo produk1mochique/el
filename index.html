@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toko Online Mochique</title>
+
+<style>
+body {font-family: Arial; margin:0; background:#f5f5f5;}
+header {background:#6b2c2c; color:white; padding:15px; text-align:center;}
+nav button {margin:5px; padding:10px; border:none; cursor:pointer;}
+.section {display:none; padding:20px;}
+.section.active {display:block;}
+.product {background:white; padding:15px; width:250px; border-radius:8px;}
+.products {display:flex; gap:15px; flex-wrap:wrap;}
+img {width:100%; height:180px; object-fit:cover;}
+button {background:#28a745; color:white; padding:8px; border:none;}
+.cart-item {display:flex; justify-content:space-between; margin:5px 0;}
+.login {display:flex; height:100vh; justify-content:center; align-items:center;}
+.login form {background:white; padding:20px; border-radius:8px;}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="login">
+<form id="login-form">
+<h2>Login Mochique</h2>
+<input id="username" placeholder="Username" required><br><br>
+<input id="password" type="password" placeholder="Password" required><br><br>
+<button type="submit">Login</button>
+</form>
+</div>
+
+<header id="header" style="display:none;">
+<h1>🍡 MOCHIQUE STORE</h1>
+<nav>
+<button onclick="showSection('products')">Produk</button>
+<button onclick="showSection('cart')">Keranjang</button>
+</nav>
+</header>
+
+<!-- PRODUK -->
+<div id="products" class="section">
+<h2>Produk Mochique</h2>
+<div class="products" id="product-list"></div>
+</div>
+
+<!-- KERANJANG -->
+<div id="cart" class="section">
+<h2>Keranjang</h2>
+<div id="cart-items"></div>
+<p>Total: Rp <span id="total">0</span></p>
+<button onclick="checkout()">Checkout</button>
+</div>
+
+<script>
+const products = [
+ {id:1, name:"Mochi Mango Cream", price:6000, img:"https://via.placeholder.com/300?text=Mango Cream"},
+ {id:2, name:"Mochi Matcha", price:7000, img:"https://via.placeholder.com/300?text=Matcha"},
+ {id:3, name:"Mochi Strawberry Chocolate", price:7000, img:"https://via.placeholder.com/300?text=Strawberry Chocolate"}
+];
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+// tampil produk
+function loadProducts(){
+ const list = document.getElementById("product-list");
+ list.innerHTML="";
+ products.forEach(p=>{
+  list.innerHTML += `
+   <div class="product">
+    <img src="${p.img}">
+    <h3>${p.name}</h3>
+    <p>Rp ${p.price}</p>
+    <button onclick="addToCart(${p.id})">Tambah Keranjang</button>
+   </div>
+  `;
+ });
+}
+
+// tambah keranjang (SUDAH FIX)
+function addToCart(id){
+ const product = products.find(p=>p.id===id);
+ const exist = cart.find(i=>i.id===id);
+ if(exist){exist.qty++}
+ else{cart.push({...product, qty:1})}
+ localStorage.setItem("cart", JSON.stringify(cart));
+ alert("Berhasil ditambahkan ke keranjang 🛒");
+ showSection("cart");
+ updateCart();
+}
+
+// update keranjang
+function updateCart(){
+ const items = document.getElementById("cart-items");
+ let total=0;
+ items.innerHTML="";
+ cart.forEach(i=>{
+  total += i.price*i.qty;
+  items.innerHTML += <div class="cart-item">${i.name} x${i.qty} <span>Rp ${i.price*i.qty}</span></div>;
+ });
+ document.getElementById("total").innerText=total;
+}
+
+// checkout
+function checkout(){
+ alert("Checkout berhasil 💖");
+ cart=[];
+ localStorage.removeItem("cart");
+ updateCart();
+}
+
+// navigasi
+function showSection(id){
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+
+// login
+document.getElementById("login-form").addEventListener("submit",e=>{
+ e.preventDefault();
+ document.getElementById("login").style.display="none";
+ document.getElementById("header").style.display="block";
+ showSection("products");
+ loadProducts();
+ updateCart();
+});
+</script>
+
+</body>
+</html>
